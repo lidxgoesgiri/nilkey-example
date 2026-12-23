@@ -9,7 +9,7 @@ jobs:
     uses: lidxgoesgiri/Nilkey/.github/workflows/release.yml@8d8d57decbbff1360b99d200eeecc1281145c2fb
     permissions: { contents: read, id-token: write, attestations: write }
     with:
-      environment: testnet
+      environment: testnet-release
       account: CD2PPOIK4D46RIOZKDYUDB236AUCKVX7FMHGCQYLLCUQK6XGICKELW36
       contract: CDW5POHW7R3B5SWV3RPHAIFR6XGF5FLZEX2H2KZVT52ZCEHQG52XNT6V
       call: upgrade-hash-only
