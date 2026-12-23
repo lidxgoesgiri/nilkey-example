@@ -1,11 +1,11 @@
 # nilkey-example
 
-A small Stellar contract that a GitHub Actions run upgrades and publishes in the Stellar Registry. This repository stores no key: with [Nilkey](https://github.com/lidxgoesgiri/Nilkey), the run itself signs both calls.
+A small Stellar contract that a GitHub Actions run upgrades and publishes in the Stellar Registry. This repository stores no key: with [Nilkey](https://github.com/lidxgoesgiri/Nilkey), the run itself signs both calls. All the setup in here is [`release.yml`](.github/workflows/release.yml), which calls the release workflow of Nilkey.
 
 | On testnet | Address |
 |---|---|
 | The contract, from [`src/lib.rs`](src/lib.rs) | [`CDW5POHW…QG52XNT6V`](https://stellar.expert/explorer/testnet/contract/CDW5POHW7R3B5SWV3RPHAIFR6XGF5FLZEX2H2KZVT52ZCEHQG52XNT6V) |
-| Its admin, a release account | [`CD2PPOIK…GICKELW36`](https://stellar.expert/explorer/testnet/contract/CD2PPOIK4D46RIOZKDYUDB236AUCKVX7FMHGCQYLLCUQK6XGICKELW36) |
+| Its admin, a release account | [`CAPWSOGL…M2GE2LVJH5`](https://stellar.expert/explorer/testnet/contract/CAPWSOGLHTBWWAL2PNDHZJBJ74TCSELU6T3NXTH243ACWOM2GE2LVJH5) |
 | The Stellar Registry, which has the wasm as [`nilkey-example`](https://testnet.rgstry.xyz/wasms/unverified/nilkey-example) | [`CDBL7MNO…SYRPNHY4S`](https://stellar.expert/explorer/testnet/contract/CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S) |
 
 ## How to release
@@ -32,18 +32,23 @@ curl -X POST https://nilkey-api.vercel.app/api/v1/setup-plans -H 'content-type: 
 }'
 ```
 
-Its commands ran as they are:
+Its steps:
 
-1. [Create the release account](https://stellar.expert/explorer/testnet/tx/4a8e77451aaae847596109e67264a1ed4a728bb213fa09d4af9d96a5d908252b), which obeys the workflow of this repository and its owner.
-2. [Test the key of the owner](https://stellar.expert/explorer/testnet/tx/db7e5c54fadec9ab8ce05e1b60c83022e27e14da09f5e10c2d1dde19088aba7d).
-3. [Make the release account the admin of the contract](https://stellar.expert/explorer/testnet/tx/f921574da28d7387d968cb58f465594df8497b67f481212427b324ee7de44343).
+1. [Create the release account](https://stellar.expert/explorer/testnet/tx/e429421e3d68f8728455c4fbdcb82be7d0f6ef054198acf4d83906a2d2bd3e27). It obeys its owner, and the [release workflow of Nilkey](https://github.com/lidxgoesgiri/Nilkey/blob/8d8d57decbbff1360b99d200eeecc1281145c2fb/.github/workflows/release.yml) when this repository calls it.
+2. [Test the key of the owner](https://stellar.expert/explorer/testnet/tx/61c5f20f011f5c66221b15fc57475c31e74f0f4a4cfa1ce4e8d10a1b28ba3fc1).
+3. [Make the release account the admin of the contract](https://stellar.expert/explorer/testnet/tx/120c44d78200724a0a876b2e1d0b22f3fcf888fb52128673dbf439c8fbabe594).
 4. Commit [`release.yml`](.github/workflows/release.yml).
 
-Later, the owner [allowed the same workflow to publish](https://stellar.expert/explorer/testnet/tx/a96e1f03f64733010ba99d37e1ea760fd264312450dfc1eda3a5dd1bd28d3a52) in the Registry, only under this name, and `release.yml` got a second step.
+Then the owner [allowed the same workflow to publish](https://stellar.expert/explorer/testnet/tx/d2927a99881d20d0283923b54c0d29514b327a129f82afed077a43183ddfe94c) in the Registry, only under this name, and `release.yml` got its two `registry` lines.
 
-## An attack from here
+This is the second release account of the contract. The first one trusted [a workflow with all the steps](https://github.com/lidxgoesgiri/nilkey-example/blob/e6ea78b/.github/workflows/release.yml) in this repository, and released versions [2](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51300241887) and [3](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51403108942). It was the admin before step 3, so its owner sent that step with the [script of the guide](https://github.com/lidxgoesgiri/Nilkey/blob/main/docs/install.md#later). It also [handed over its name](https://stellar.expert/explorer/testnet/tx/b8e185889640e73ed3ecd2b16375cc63fa40ccb0fd620c7316138e4ea11f35bc) in the Registry.
 
-[`attack.yml`](.github/workflows/attack.yml) uses the same action to upgrade the [demo contract](https://stellar.expert/explorer/testnet/contract/CCE2UYBYBM55TGEUNFTQIZCUHMM42X6JE7BK3VABCA5JNCONEZ3XILKT) of Nilkey. The account of that contract trusts another repository, so it refused [this run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51300247837) with `RepositoryMismatch` (4010). A fork of this repository gets the same answer.
+## Attacks from here
+
+[`attack.yml`](.github/workflows/attack.yml) uses the action of Nilkey for two upgrades that the contracts have to refuse:
+
+- Upgrade the [demo contract](https://stellar.expert/explorer/testnet/contract/CCE2UYBYBM55TGEUNFTQIZCUHMM42X6JE7BK3VABCA5JNCONEZ3XILKT) of Nilkey. Its account trusts another repository, so it refused [this run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51300247837) with `RepositoryMismatch` (4010). A fork of this repository gets the same answer.
+- Upgrade the contract of this repository with a job of our own, from the right branch and environment. Its account trusts only the release workflow of Nilkey, so the answer has to be `WorkflowMismatch` (4013).
 
 ## Develop
 
