@@ -1,0 +1,34 @@
+# Tries to upgrade the demo contract of Nilkey from this repository. The account of that contract
+# trusts another repository, so it refuses. This run is green when it gives that reason.
+name: attack
+on: { workflow_dispatch: }
+permissions: {}
+jobs:
+  attack:
+    runs-on: ubuntu-latest
+    # The account trusts an environment with this name, but not here.
+    environment: testnet-release
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: stellar/stellar-cli@91ab0ef30cfe5c01264433970f496d54fac70b7a # v30.1.0
+        with: { version: 30.1.0 }
+      - run: rustup target add wasm32v1-none
+      - id: wasm
+        run: |
+          stellar contract build --locked --out-dir out
+          echo "sha256=$(sha256sum out/example_contract.wasm | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: lidxgoesgiri/Nilkey/action@0a2f309b48083a4ad37bc470c2289515e3d8d444
+        continue-on-error: true
+        with:
+          network: testnet
+          account: CDWOFXNJ6DEAUDXI6XLGR3GIU2RBRSCNQO24AWTI5G5ZJ36ZWGQCOT4C
+          rule-id: 1
+          contract: CCE2UYBYBM55TGEUNFTQIZCUHMM42X6JE7BK3VABCA5JNCONEZ3XILKT
+          wasm: out/example_contract.wasm
+          wasm-sha256: ${{ steps.wasm.outputs.sha256 }}
+      # RepositoryMismatch
+      - run: jq --exit-status '.error.contract_error == 4010' nilkey-evidence.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: evidence, path: nilkey-evidence.json, if-no-files-found: ignore }

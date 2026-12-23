@@ -36,6 +36,10 @@ Its commands ran as they are:
 3. [Make the release account the admin of the contract](https://stellar.expert/explorer/testnet/tx/f921574da28d7387d968cb58f465594df8497b67f481212427b324ee7de44343).
 4. Commit [`release.yml`](.github/workflows/release.yml).
 
+## An attack from here
+
+[`attack.yml`](.github/workflows/attack.yml) uses the same action to upgrade the [demo contract](https://stellar.expert/explorer/testnet/contract/CCE2UYBYBM55TGEUNFTQIZCUHMM42X6JE7BK3VABCA5JNCONEZ3XILKT) of Nilkey. The account of that contract trusts another repository, so it refuses with `RepositoryMismatch` (4010). A fork of this repository gets the same answer.
+
 ## Develop
 
 ```bash
