@@ -18,7 +18,7 @@ jobs:
         run: |
           stellar contract build --locked --out-dir out
           echo "sha256=$(sha256sum out/example_contract.wasm | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: lidxgoesgiri/Nilkey/action@0a2f309b48083a4ad37bc470c2289515e3d8d444
+      - uses: lidxgoesgiri/Nilkey/action@4f8b26d693e3a8671868a246d8eacdc73d9368d8
         continue-on-error: true
         with:
           network: testnet
