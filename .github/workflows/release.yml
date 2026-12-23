@@ -9,10 +9,10 @@ jobs:
     uses: lidxgoesgiri/Nilkey/.github/workflows/release.yml@8d8d57decbbff1360b99d200eeecc1281145c2fb
     permissions: { contents: read, id-token: write, attestations: write }
     with:
-      environment: testnet
-      account: CD2PPOIK4D46RIOZKDYUDB236AUCKVX7FMHGCQYLLCUQK6XGICKELW36
+      environment: "testnet"
+      account: CAPWSOGLHTBWWAL2PNDHZJBJ74TCSELU6T3NXTH243ACWOM2GE2LVJH5
       contract: CDW5POHW7R3B5SWV3RPHAIFR6XGF5FLZEX2H2KZVT52ZCEHQG52XNT6V
       call: upgrade-hash-only
-      package: example-contract
+      package: "example-contract"
       registry-name: nilkey-example
       registry-version: 0.1.${{ github.run_number }}
