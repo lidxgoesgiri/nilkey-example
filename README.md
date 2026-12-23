@@ -12,6 +12,8 @@ A small Stellar contract that a GitHub Actions run upgrades. This repository sto
 1. Change the contract, raise the number in `version()`, and merge that into `main`.
 2. Start [`release.yml`](../../actions/workflows/release.yml).
 
+[This run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51300241887) released version 2 in [one transaction](https://stellar.expert/explorer/testnet/tx/0afe466e1269cacaad6572c99a041e3eb76af0d72614a563bfd4c1813c576091).
+
 ## How it was installed
 
 The API of Nilkey plans the installation. This request gives the plan of this repository:
@@ -38,7 +40,7 @@ Its commands ran as they are:
 
 ## An attack from here
 
-[`attack.yml`](.github/workflows/attack.yml) uses the same action to upgrade the [demo contract](https://stellar.expert/explorer/testnet/contract/CCE2UYBYBM55TGEUNFTQIZCUHMM42X6JE7BK3VABCA5JNCONEZ3XILKT) of Nilkey. The account of that contract trusts another repository, so it refuses with `RepositoryMismatch` (4010). A fork of this repository gets the same answer.
+[`attack.yml`](.github/workflows/attack.yml) uses the same action to upgrade the [demo contract](https://stellar.expert/explorer/testnet/contract/CCE2UYBYBM55TGEUNFTQIZCUHMM42X6JE7BK3VABCA5JNCONEZ3XILKT) of Nilkey. The account of that contract trusts another repository, so it refused [this run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51300247837) with `RepositoryMismatch` (4010). A fork of this repository gets the same answer.
 
 ## Develop
 
