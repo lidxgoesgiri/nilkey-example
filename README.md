@@ -1,8 +1,42 @@
 # nilkey-example
 
-A small Stellar contract that shows how a repository uses [Nilkey](https://github.com/lidxgoesgiri/Nilkey): a workflow run upgrades the contract, and the repository has no deploy key.
+A small Stellar contract that a GitHub Actions run upgrades. This repository stores no deploy key: with [Nilkey](https://github.com/lidxgoesgiri/Nilkey), the run itself signs the upgrade.
 
-The contract is in [`src/lib.rs`](src/lib.rs). It tells its version, and only its admin can upgrade it.
+| On testnet | Address |
+|---|---|
+| The contract, from [`src/lib.rs`](src/lib.rs) | [`CDW5POHW…QG52XNT6V`](https://stellar.expert/explorer/testnet/contract/CDW5POHW7R3B5SWV3RPHAIFR6XGF5FLZEX2H2KZVT52ZCEHQG52XNT6V) |
+| Its admin, a release account | [`CD2PPOIK…GICKELW36`](https://stellar.expert/explorer/testnet/contract/CD2PPOIK4D46RIOZKDYUDB236AUCKVX7FMHGCQYLLCUQK6XGICKELW36) |
+
+## How to release
+
+1. Change the contract, raise the number in `version()`, and merge that into `main`.
+2. Start [`release.yml`](../../actions/workflows/release.yml).
+
+## How it was installed
+
+The API of Nilkey plans the installation. This request gives the plan of this repository:
+
+```bash
+curl -X POST https://nilkey-api.vercel.app/api/v1/setup-plans -H 'content-type: application/json' -d '{
+  "repository": "lidxgoesgiri/nilkey-example",
+  "workflow_file": "release.yml",
+  "ref": { "kind": "branch", "name": "main" },
+  "environment": "testnet",
+  "cargo_package": "example-contract",
+  "target": "CDW5POHW7R3B5SWV3RPHAIFR6XGF5FLZEX2H2KZVT52ZCEHQG52XNT6V",
+  "owner": "GAZYBX2DOCKGHIRXAVBEEX5V623IZDGNVPVNNWYG63T6GUH2FI2IPDGT",
+  "deployer": "GAGDUF27DCWELP6JCWG47JGVBXPTFQXRBXLBT2AABZSIUIS2RGE5IK4W"
+}'
+```
+
+Its commands ran as they are:
+
+1. [Create the release account](https://stellar.expert/explorer/testnet/tx/4a8e77451aaae847596109e67264a1ed4a728bb213fa09d4af9d96a5d908252b), which obeys the workflow of this repository and its owner.
+2. [Test the key of the owner](https://stellar.expert/explorer/testnet/tx/db7e5c54fadec9ab8ce05e1b60c83022e27e14da09f5e10c2d1dde19088aba7d).
+3. [Make the release account the admin of the contract](https://stellar.expert/explorer/testnet/tx/f921574da28d7387d968cb58f465594df8497b67f481212427b324ee7de44343).
+4. Commit [`release.yml`](.github/workflows/release.yml).
+
+## Develop
 
 ```bash
 cargo test --locked
