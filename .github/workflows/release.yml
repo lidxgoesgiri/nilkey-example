@@ -6,7 +6,7 @@ permissions: {}
 jobs:
   release:
     # The release account trusts this workflow only at this commit.
-    uses: lidxgoesgiri/Nilkey/.github/workflows/release.yml@8d8d57decbbff1360b99d200eeecc1281145c2fb
+    uses: lidxgoesgiri/Nilkey/.github/workflows/release.yml@a5492abeafac9f8dd1f2371cda580f067e83b1c5
     permissions: { contents: read, id-token: write, attestations: write }
     with:
       environment: "testnet"
