@@ -13,7 +13,7 @@ A small Stellar contract that a GitHub Actions run upgrades and publishes in the
 1. Change the contract, raise the number in `version()`, and merge that into `main`.
 2. Start [`release.yml`](../../actions/workflows/release.yml).
 
-[This run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51300241887) released version 2 in [one transaction](https://stellar.expert/explorer/testnet/tx/0afe466e1269cacaad6572c99a041e3eb76af0d72614a563bfd4c1813c576091).
+[This run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51413483659) released version 4. It [upgraded the contract](https://stellar.expert/explorer/testnet/tx/719ccabe8f6e3486ebb832ad5210b49e950769b29b49114fda362f5a26e66852) and [published the wasm](https://stellar.expert/explorer/testnet/tx/c6b66512e5d7f6a399f1cf2f69f44c3c4a42fb4190e4870650deba5c4a4f35ed) in the Registry.
 
 ## How it was installed
 
@@ -45,10 +45,10 @@ This is the second release account of the contract. The first one trusted [a wor
 
 ## Attacks from here
 
-[`attack.yml`](.github/workflows/attack.yml) uses the action of Nilkey for two upgrades that the contracts have to refuse:
+[`attack.yml`](.github/workflows/attack.yml) uses the action of Nilkey for two upgrades. The contracts refuse both:
 
 - Upgrade the [demo contract](https://stellar.expert/explorer/testnet/contract/CCE2UYBYBM55TGEUNFTQIZCUHMM42X6JE7BK3VABCA5JNCONEZ3XILKT) of Nilkey. Its account trusts another repository, so it refused [this run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51300247837) with `RepositoryMismatch` (4010). A fork of this repository gets the same answer.
-- Upgrade the contract of this repository with a job of our own, from the right branch and environment. Its account trusts only the release workflow of Nilkey, so the answer has to be `WorkflowMismatch` (4013).
+- Upgrade the contract of this repository with a job of our own, from the right branch and environment. Its account trusts only the release workflow of Nilkey, so it refused [this run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51413489600) with `WorkflowMismatch` (4013).
 
 ## Develop
 
