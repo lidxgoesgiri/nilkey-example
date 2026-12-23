@@ -6,6 +6,8 @@ A small Stellar contract that a GitHub Actions run upgrades and publishes in the
 |---|---|
 | The contract, from [`src/lib.rs`](src/lib.rs) | [`CDW5POHW…QG52XNT6V`](https://stellar.expert/explorer/testnet/contract/CDW5POHW7R3B5SWV3RPHAIFR6XGF5FLZEX2H2KZVT52ZCEHQG52XNT6V) |
 | Its admin, a release account | [`CAPWSOGL…M2GE2LVJH5`](https://stellar.expert/explorer/testnet/contract/CAPWSOGLHTBWWAL2PNDHZJBJ74TCSELU6T3NXTH243ACWOM2GE2LVJH5) |
+| The same contract a second time, for the [Perch account](#with-a-perch-account) | [`CBEKMIFD…ESS6V3BL`](https://stellar.expert/explorer/testnet/contract/CBEKMIFDFKGW5JZTGYFVWXF4RG3YW5X436TZNQKAP3W2YTBDESS6V3BL) |
+| Its admin, the Perch account | [`CB5SSH4L…LHGSC3A5`](https://stellar.expert/explorer/testnet/contract/CB5SSH4LRUSU6DQR6AFRT6IVMSZOWE73JKSIR56XIXHOLFOWLHGSC3A5) |
 | The Stellar Registry, which has the wasm as [`nilkey-example`](https://testnet.rgstry.xyz/wasms/unverified/nilkey-example) | [`CDBL7MNO…SYRPNHY4S`](https://stellar.expert/explorer/testnet/contract/CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S) |
 
 ## How to release
@@ -13,7 +15,13 @@ A small Stellar contract that a GitHub Actions run upgrades and publishes in the
 1. Change the contract, raise the number in `version()`, and merge that into `main`.
 2. Start [`release.yml`](../../actions/workflows/release.yml).
 
-[This run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51413483659) released version 4. It [upgraded the contract](https://stellar.expert/explorer/testnet/tx/719ccabe8f6e3486ebb832ad5210b49e950769b29b49114fda362f5a26e66852) and [published the wasm](https://stellar.expert/explorer/testnet/tx/c6b66512e5d7f6a399f1cf2f69f44c3c4a42fb4190e4870650deba5c4a4f35ed) in the Registry.
+[This run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51423327273) released version 5. It [upgraded the contract](https://stellar.expert/explorer/testnet/tx/e8e07389e3452500146a18330f44196eb41d1918d9deb164d841df15809cc1bd) and [published the wasm](https://stellar.expert/explorer/testnet/tx/abe3288618abc0b7c331238357295653fd9bf9475974e7f828bd7ea226161013) in the Registry. Another machine [built the same commit again](https://github.com/lidxgoesgiri/Nilkey/blob/main/evidence/README.md#a-second-build) and got the same wasm. You can [do that too](https://github.com/lidxgoesgiri/Nilkey/blob/main/docs/security.md#what-a-release-proves).
+
+## With a Perch account
+
+[Perch](https://github.com/stellar-registry/perch) is a smart account from the Stellar Registry project. The contract runs a second time, with a Perch account as its admin and no release account. The owner of that account let the release workflow in with [one grant](https://stellar.expert/explorer/testnet/tx/bd2d0e9169ef937febced5ec7d5e9d520ba9a7527906747f59fd228b63d3c85c). The workflow may call `upgrade` of this contract and publish as `nilkey-example-perch`, and nothing else.
+
+[`release-perch.yml`](.github/workflows/release-perch.yml) makes the release. [This run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51432189937) [upgraded the contract](https://stellar.expert/explorer/testnet/tx/442ad2a33d646012af28c507d7f34501c99df7c7ee2e244067505c6d371d5183) to version 6 and [published the wasm](https://stellar.expert/explorer/testnet/tx/01ff19b6adf575f89b717f9bc5b361021b2db0cb69269a8b88064efbc326a387). [The guide](https://github.com/lidxgoesgiri/Nilkey/blob/main/docs/install.md#use-a-perch-account) has the steps.
 
 ## How it was installed
 
@@ -39,7 +47,7 @@ Its steps:
 3. [Make the release account the admin of the contract](https://stellar.expert/explorer/testnet/tx/120c44d78200724a0a876b2e1d0b22f3fcf888fb52128673dbf439c8fbabe594).
 4. Commit [`release.yml`](.github/workflows/release.yml).
 
-Then the owner [allowed the same workflow to publish](https://stellar.expert/explorer/testnet/tx/d2927a99881d20d0283923b54c0d29514b327a129f82afed077a43183ddfe94c) in the Registry, only under this name, and `release.yml` got its two `registry` lines.
+Then the owner [allowed the same workflow to publish](https://stellar.expert/explorer/testnet/tx/d2927a99881d20d0283923b54c0d29514b327a129f82afed077a43183ddfe94c) in the Registry, only under this name, and `release.yml` got its two `registry` lines. Since then, the owner has [moved both rules](https://github.com/lidxgoesgiri/Nilkey/blob/main/evidence/README.md#a-newer-shared-workflow) to newer commits of the release workflow.
 
 This is the second release account of the contract. The first one trusted [a workflow with all the steps](https://github.com/lidxgoesgiri/nilkey-example/blob/e6ea78b/.github/workflows/release.yml) in this repository, and released versions [2](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51300241887) and [3](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51403108942). It was the admin before step 3, so its owner sent that step with the [script of the guide](https://github.com/lidxgoesgiri/Nilkey/blob/main/docs/install.md#later). It also [handed over its name](https://stellar.expert/explorer/testnet/tx/b8e185889640e73ed3ecd2b16375cc63fa40ccb0fd620c7316138e4ea11f35bc) in the Registry.
 
