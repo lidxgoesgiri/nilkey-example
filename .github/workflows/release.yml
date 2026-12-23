@@ -3,62 +3,16 @@
 name: release
 on: { workflow_dispatch: }
 permissions: {}
-concurrency: { group: release, cancel-in-progress: false }
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    permissions: { contents: read }
-    outputs:
-      sha256: ${{ steps.wasm.outputs.sha256 }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: stellar/stellar-cli@91ab0ef30cfe5c01264433970f496d54fac70b7a # v30.1.0
-        with: { version: 30.1.0 }
-      - run: rustup target add wasm32v1-none
-      - run: >-
-          stellar contract build --locked --package example-contract --out-dir out
-          --meta "source_repo=github:$GITHUB_REPOSITORY"
-      - id: wasm
-        run: |
-          mv out/*.wasm contract.wasm
-          echo "sha256=$(sha256sum contract.wasm | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: wasm, path: contract.wasm, if-no-files-found: error }
   release:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: "testnet"
-    # Whatever runs in this job can sign, so it installs nothing and runs only pinned actions.
-    permissions: { id-token: write, attestations: write }
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { name: wasm }
-      - uses: lidxgoesgiri/Nilkey/action@4f8b26d693e3a8671868a246d8eacdc73d9368d8
-        with:
-          network: testnet
-          account: CD2PPOIK4D46RIOZKDYUDB236AUCKVX7FMHGCQYLLCUQK6XGICKELW36
-          rule-id: 1
-          contract: CDW5POHW7R3B5SWV3RPHAIFR6XGF5FLZEX2H2KZVT52ZCEHQG52XNT6V
-          wasm: contract.wasm
-          wasm-sha256: ${{ needs.build.outputs.sha256 }}
-          call: upgrade-hash-only
-      # Rule 2 allows only this name in the Registry, and only this account as the author.
-      - uses: lidxgoesgiri/Nilkey/action@4f8b26d693e3a8671868a246d8eacdc73d9368d8
-        with:
-          network: testnet
-          account: CD2PPOIK4D46RIOZKDYUDB236AUCKVX7FMHGCQYLLCUQK6XGICKELW36
-          rule-id: 2
-          contract: CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S
-          wasm: contract.wasm
-          wasm-sha256: ${{ needs.build.outputs.sha256 }}
-          call: registry-publish
-          registry-name: nilkey-example
-          registry-version: 0.1.${{ github.run_number }}
-      # The chain shows which run released this wasm. This shows that the same run built it.
-      - if: ${{ !github.event.repository.private }}
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with: { subject-path: contract.wasm }
-      # Also after a refusal: the file has everything that someone needs to check the run.
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: evidence, path: nilkey-*.json, if-no-files-found: ignore }
+    # The release account trusts this workflow only at this commit.
+    uses: lidxgoesgiri/Nilkey/.github/workflows/release.yml@8d8d57decbbff1360b99d200eeecc1281145c2fb
+    permissions: { contents: read, id-token: write, attestations: write }
+    with:
+      environment: testnet
+      account: CD2PPOIK4D46RIOZKDYUDB236AUCKVX7FMHGCQYLLCUQK6XGICKELW36
+      contract: CDW5POHW7R3B5SWV3RPHAIFR6XGF5FLZEX2H2KZVT52ZCEHQG52XNT6V
+      call: upgrade-hash-only
+      package: example-contract
+      registry-name: nilkey-example
+      registry-version: 0.1.${{ github.run_number }}
