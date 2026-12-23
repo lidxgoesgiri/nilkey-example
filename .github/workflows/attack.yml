@@ -1,13 +1,30 @@
-# Tries to upgrade the demo contract of Nilkey from this repository. The account of that contract
-# trusts another repository, so it refuses. This run is green when it gives that reason.
+# Two attacks from this repository. The run is green when the contracts refuse both for the right
+# reason.
 name: attack
 on: { workflow_dispatch: }
 permissions: {}
 jobs:
   attack:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Upgrade the demo contract of Nilkey. Its account trusts another repository, and an
+          # environment with this name there: RepositoryMismatch.
+          - expected: 4010
+            environment: testnet-release
+            account: CDWOFXNJ6DEAUDXI6XLGR3GIU2RBRSCNQO24AWTI5G5ZJ36ZWGQCOT4C
+            contract: CCE2UYBYBM55TGEUNFTQIZCUHMM42X6JE7BK3VABCA5JNCONEZ3XILKT
+            call: upgrade
+          # Upgrade the contract of this repository, from the right branch and environment, but with
+          # a job of our own. Its account trusts only the shared workflow: WorkflowMismatch.
+          - expected: 4013
+            environment: testnet
+            account: CAPWSOGLHTBWWAL2PNDHZJBJ74TCSELU6T3NXTH243ACWOM2GE2LVJH5
+            contract: CDW5POHW7R3B5SWV3RPHAIFR6XGF5FLZEX2H2KZVT52ZCEHQG52XNT6V
+            call: upgrade-hash-only
     runs-on: ubuntu-latest
-    # The account trusts an environment with this name, but not here.
-    environment: testnet-release
+    environment: ${{ matrix.environment }}
     permissions: { contents: read, id-token: write }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -22,13 +39,17 @@ jobs:
         continue-on-error: true
         with:
           network: testnet
-          account: CDWOFXNJ6DEAUDXI6XLGR3GIU2RBRSCNQO24AWTI5G5ZJ36ZWGQCOT4C
+          account: ${{ matrix.account }}
           rule-id: 1
-          contract: CCE2UYBYBM55TGEUNFTQIZCUHMM42X6JE7BK3VABCA5JNCONEZ3XILKT
+          contract: ${{ matrix.contract }}
+          call: ${{ matrix.call }}
           wasm: out/example_contract.wasm
           wasm-sha256: ${{ steps.wasm.outputs.sha256 }}
-      # RepositoryMismatch
-      - run: jq --exit-status '.error.contract_error == 4010' nilkey-evidence.json
+      - run: jq --exit-status ".error.contract_error == $EXPECTED" nilkey-evidence.json
+        env: { EXPECTED: "${{ matrix.expected }}" }
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: evidence, path: nilkey-evidence.json, if-no-files-found: ignore }
+        with:
+          name: evidence-${{ matrix.expected }}
+          path: nilkey-evidence.json
+          if-no-files-found: ignore
