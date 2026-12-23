@@ -1,11 +1,12 @@
 # nilkey-example
 
-A small Stellar contract that a GitHub Actions run upgrades. This repository stores no deploy key: with [Nilkey](https://github.com/lidxgoesgiri/Nilkey), the run itself signs the upgrade.
+A small Stellar contract that a GitHub Actions run upgrades and publishes in the Stellar Registry. This repository stores no key: with [Nilkey](https://github.com/lidxgoesgiri/Nilkey), the run itself signs both calls.
 
 | On testnet | Address |
 |---|---|
 | The contract, from [`src/lib.rs`](src/lib.rs) | [`CDW5POHW…QG52XNT6V`](https://stellar.expert/explorer/testnet/contract/CDW5POHW7R3B5SWV3RPHAIFR6XGF5FLZEX2H2KZVT52ZCEHQG52XNT6V) |
 | Its admin, a release account | [`CD2PPOIK…GICKELW36`](https://stellar.expert/explorer/testnet/contract/CD2PPOIK4D46RIOZKDYUDB236AUCKVX7FMHGCQYLLCUQK6XGICKELW36) |
+| The Stellar Registry, which has the wasm as [`nilkey-example`](https://testnet.rgstry.xyz/wasms/unverified/nilkey-example) | [`CDBL7MNO…SYRPNHY4S`](https://stellar.expert/explorer/testnet/contract/CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S) |
 
 ## How to release
 
@@ -37,6 +38,8 @@ Its commands ran as they are:
 2. [Test the key of the owner](https://stellar.expert/explorer/testnet/tx/db7e5c54fadec9ab8ce05e1b60c83022e27e14da09f5e10c2d1dde19088aba7d).
 3. [Make the release account the admin of the contract](https://stellar.expert/explorer/testnet/tx/f921574da28d7387d968cb58f465594df8497b67f481212427b324ee7de44343).
 4. Commit [`release.yml`](.github/workflows/release.yml).
+
+Later, the owner [allowed the same workflow to publish](https://stellar.expert/explorer/testnet/tx/a96e1f03f64733010ba99d37e1ea760fd264312450dfc1eda3a5dd1bd28d3a52) in the Registry, only under this name, and `release.yml` got a second step.
 
 ## An attack from here
 
