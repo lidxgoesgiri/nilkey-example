@@ -1,0 +1,20 @@
+# The same release, but the admin of the contract is a Perch account. Its owner let the release
+# workflow of Nilkey in with a grant, so here too the run itself signs, and there is no key to store.
+#
+# The Registry takes each wasm once. Start this and release.yml at different commits.
+name: release-perch
+on: { workflow_dispatch: }
+permissions: {}
+jobs:
+  release:
+    # The grant names this commit.
+    uses: lidxgoesgiri/Nilkey/.github/workflows/release.yml@1fe9858ceba1d94edc1eec573ed8122dec7d3f0f
+    permissions: { contents: read, id-token: write, attestations: write }
+    with:
+      environment: "testnet"
+      account: CB5SSH4LRUSU6DQR6AFRT6IVMSZOWE73JKSIR56XIXHOLFOWLHGSC3A5
+      contract: CBEKMIFDFKGW5JZTGYFVWXF4RG3YW5X436TZNQKAP3W2YTBDESS6V3BL
+      call: upgrade-hash-only
+      package: "example-contract"
+      registry-name: nilkey-example-perch
+      registry-version: 0.1.${{ github.run_number }}
