@@ -22,7 +22,7 @@ impl Example {
 
     /// Goes up with each release.
     pub fn version() -> u32 {
-        6
+        7
     }
 
     pub fn admin(e: &Env) -> Address {
