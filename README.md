@@ -8,6 +8,8 @@ A small Stellar contract that a GitHub Actions run upgrades and publishes in the
 | Its admin, a release account | [`CAPWSOGL…M2GE2LVJH5`](https://stellar.expert/explorer/testnet/contract/CAPWSOGLHTBWWAL2PNDHZJBJ74TCSELU6T3NXTH243ACWOM2GE2LVJH5) |
 | The same contract a second time, for the [Perch account](#with-a-perch-account) | [`CBEKMIFD…ESS6V3BL`](https://stellar.expert/explorer/testnet/contract/CBEKMIFDFKGW5JZTGYFVWXF4RG3YW5X436TZNQKAP3W2YTBDESS6V3BL) |
 | Its admin, the Perch account | [`CB5SSH4L…LHGSC3A5`](https://stellar.expert/explorer/testnet/contract/CB5SSH4LRUSU6DQR6AFRT6IVMSZOWE73JKSIR56XIXHOLFOWLHGSC3A5) |
+| The same contract a third time, for releases that [a person approves too](#with-the-approval-of-a-person) | [`CBTG4RV4…Y6SPYTHW`](https://stellar.expert/explorer/testnet/contract/CBTG4RV4AEI4LL37ORQVISY6YIFUYZELWB7YSMVZPXRBWPCZY6SPYTHW) |
+| Its admin, a release account | [`CC6YH7T4…XKPDMR4Y7`](https://stellar.expert/explorer/testnet/contract/CC6YH7T4OFJWN43B34OSFT6AQBYSDG5HRMAOKLI33EOUVTKXKPDMR4Y7) |
 | The Stellar Registry, which has the wasm as [`nilkey-example`](https://testnet.rgstry.xyz/wasms/unverified/nilkey-example) | [`CDBL7MNO…SYRPNHY4S`](https://stellar.expert/explorer/testnet/contract/CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S) |
 
 ## How to release
@@ -22,6 +24,17 @@ A small Stellar contract that a GitHub Actions run upgrades and publishes in the
 [Perch](https://github.com/stellar-registry/perch) is a smart account from the Stellar Registry project. The contract runs a second time, with a Perch account as its admin and no release account. The owner of that account let the release workflow in with [one grant](https://stellar.expert/explorer/testnet/tx/bd2d0e9169ef937febced5ec7d5e9d520ba9a7527906747f59fd228b63d3c85c). The workflow may call `upgrade` of this contract and publish as `nilkey-example-perch`, and nothing else.
 
 [`release-perch.yml`](.github/workflows/release-perch.yml) makes the release. [This run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51432189937) [upgraded the contract](https://stellar.expert/explorer/testnet/tx/442ad2a33d646012af28c507d7f34501c99df7c7ee2e244067505c6d371d5183) to version 6 and [published the wasm](https://stellar.expert/explorer/testnet/tx/01ff19b6adf575f89b717f9bc5b361021b2db0cb69269a8b88064efbc326a387). [The guide](https://github.com/lidxgoesgiri/Nilkey/blob/main/docs/install.md#use-a-perch-account) has the steps.
+
+## With the approval of a person
+
+The contract runs a third time, with a release account whose rule names a person besides the workflow. GitHub alone cannot release it: the person signs too, for one wasm. We hold both ends here, because this is a test. The key of the person exists only for it, on our computer and not in GitHub.
+
+[`release-approved.yml`](.github/workflows/release-approved.yml) has one field, for that approval. We started it twice at the same commit:
+
+1. Without an approval, the contract refused [this run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51867253404) with `SignersMissing` (4105).
+2. Another run [built the commit again](https://github.com/lidxgoesgiri/Nilkey/actions/runs/51867488192) and got the same wasm, so the person approved it. With the approval in the field, [this run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51867670979) [upgraded the contract](https://stellar.expert/explorer/testnet/tx/4e98c65d50663c34bc4af7138245d3023b455626baa9fa68a51d9fd6f39b76fb) to version 7. The transaction has both signatures.
+
+[The guide](https://github.com/lidxgoesgiri/Nilkey/blob/main/docs/install.md#let-a-person-approve-each-release) has the steps.
 
 ## How it was installed
 
