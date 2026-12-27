@@ -10,6 +10,8 @@ A small Stellar contract that a GitHub Actions run upgrades and publishes in the
 | Its admin, the Perch account | [`CB5SSH4L…LHGSC3A5`](https://stellar.expert/explorer/testnet/contract/CB5SSH4LRUSU6DQR6AFRT6IVMSZOWE73JKSIR56XIXHOLFOWLHGSC3A5) |
 | The same contract a third time, for releases that [a person approves too](#with-the-approval-of-a-person) | [`CBTG4RV4…Y6SPYTHW`](https://stellar.expert/explorer/testnet/contract/CBTG4RV4AEI4LL37ORQVISY6YIFUYZELWB7YSMVZPXRBWPCZY6SPYTHW) |
 | Its admin, a release account | [`CC6YH7T4…XKPDMR4Y7`](https://stellar.expert/explorer/testnet/contract/CC6YH7T4OFJWN43B34OSFT6AQBYSDG5HRMAOKLI33EOUVTKXKPDMR4Y7) |
+| The same contract a fourth time, which [a run deployed](#deployed-by-a-run) | [`CA7PDBFE…Q4KECL55Y`](https://stellar.expert/explorer/testnet/contract/CA7PDBFE2A6IYE43SKVHVQDSOVM25MA2RRKMH2ZLMVQL232Q4KECL55Y) |
+| Its admin, a release account | [`CBB455OH…RTMGA2USNR`](https://stellar.expert/explorer/testnet/contract/CBB455OHC2FHYSDDHW67YSD2UE7XTKXY6AHFHRUX53OACWRTMGA2USNR) |
 | The Stellar Registry, which has the wasm as [`nilkey-example`](https://testnet.rgstry.xyz/wasms/unverified/nilkey-example) | [`CDBL7MNO…SYRPNHY4S`](https://stellar.expert/explorer/testnet/contract/CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S) |
 
 ## How to release
@@ -35,6 +37,12 @@ The contract runs a third time, with a release account whose rule names a person
 2. Another run [built the commit again](https://github.com/lidxgoesgiri/Nilkey/actions/runs/51867488192) and got the same wasm, so the person approved it. With the approval in the field, [this run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/51867670979) [upgraded the contract](https://stellar.expert/explorer/testnet/tx/4e98c65d50663c34bc4af7138245d3023b455626baa9fa68a51d9fd6f39b76fb) to version 7. The transaction has both signatures.
 
 [The guide](https://github.com/lidxgoesgiri/Nilkey/blob/main/docs/install.md#let-a-person-approve-each-release) has the steps.
+
+## Deployed by a run
+
+No key was ever the admin of the fourth contract. We [created its release account](https://stellar.expert/explorer/testnet/tx/d26bde9dd844b14ad547ff2e9445b6ce7cc6f07dd14066f0b1362dffe840781e) first, with rules that name the address the contract would get. Then [this run](https://github.com/lidxgoesgiri/nilkey-example/actions/runs/52056835204) built version 8 and [published the wasm](https://stellar.expert/explorer/testnet/tx/da4b07b1b6e6d347abd87fbea7ddd5a7e319c40571da949269e4e88d40cd8665) in the Stellar Registry as [`nilkey-example-first`](https://testnet.rgstry.xyz/wasms/unverified/nilkey-example-first). The Registry [deployed the contract](https://stellar.expert/explorer/testnet/tx/c17233fc4189fc96845eebfff4b6083c85f274f8660ea6761490fcfe735ad7ec) from it, with the release account as the admin.
+
+[`release-first.yml`](.github/workflows/release-first.yml) had one more line for that run, `first-version: true`. We deleted it with the next version, so a run upgrades the contract now. [The guide](https://github.com/lidxgoesgiri/Nilkey/blob/main/docs/install.md#deploy-the-first-version) has the steps.
 
 ## How it was installed
 
