@@ -16,5 +16,3 @@ jobs:
       package: "example-contract"
       registry-name: "nilkey-example-first"
       registry-version: 0.1.${{ github.run_number }}
-      # Delete the next line once a run has deployed the contract, and not before.
-      first-version: true
